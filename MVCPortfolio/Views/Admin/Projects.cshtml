@@ -1,0 +1,207 @@
+﻿
+@model IEnumerable<MVCPortfolio.Models.Entity.Projects>
+@{
+    ViewBag.Title = "Projects";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/Admin/Skills" class="btn-sm-action" title="Back">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div class="d-flex align-items-center gap-2">
+        @if (!string.IsNullOrEmpty(ViewBag.SkillImage as string))
+        {
+            <img src="~/uploads/@ViewBag.SkillImage"
+                 style="width:36px;height:36px;border-radius:8px;object-fit:cover;border:1px solid var(--border)" />
+        }
+        <div>
+            <div style="font-size:16px;font-weight:700">@ViewBag.SkillTitle</div>
+            <div style="font-size:12px;color:var(--muted)">Projects</div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div style="background:rgba(0,212,170,.1);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+
+<div class="row g-3">
+
+    <!-- SOL: Proje Listesi -->
+    <div class="col-lg-8">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="bi bi-folder2-open me-2" style="color:var(--accent)"></i>Project List</h5>
+                <span style="font-size:12px;color:var(--muted)">@Model.Count() projects</span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>URL</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="width:48px;height:36px;border-radius:6px;overflow:hidden;background:var(--surface2);border:1px solid var(--border)">
+                                        @if (!string.IsNullOrEmpty(p.ProjectImage))
+                                        {
+                                            <img src="~/uploads/@p.ProjectImage"
+                                                 style="width:100%;height:100%;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div><strong>@p.ProjectTitle</strong></div>
+                                    <div style="font-size:11px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                                        @p.ProjectDesc
+                                    </div>
+                                </td>
+                                <td><span class="badge-cat">@p.ProjectCategory</span></td>
+                                <td class="td-mono">@p.ProjectDate</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(p.ProjectURL))
+                                    {
+                                        <a href="@p.ProjectURL" target="_blank"
+                                           style="color:var(--accent);font-size:12px">
+                                            <i class="bi bi-box-arrow-up-right"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span style="color:var(--muted);font-size:12px">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="/Admin/ProjectImages?projectId=@p.ID"
+                                           class="btn-sm-action" title="Gallery" style="color:var(--accent2)">
+                                            <i class="bi bi-images"></i>
+                                        </a>
+                                        <button class="btn-sm-action" title="edit"
+                                                onclick="fillEditForm(@p.ID, '@Html.Raw(p.ProjectTitle)', '@Html.Raw(p.ProjectCategory)', '@Html.Raw(p.ProjectDate)', '@Html.Raw(p.ProjectURL)', '@Html.Raw(p.ProjectDesc)')">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @using (Html.BeginForm("DeleteProject", "Admin", FormMethod.Post))
+                                        {
+                                            <input type="hidden" name="id" value="@p.ID" />
+                                            <button type="submit" class="btn-sm-action del"
+                                                    onclick="return confirm('Delete this project?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">
+                                    <i class="bi bi-folder2" style="font-size:32px;display:block;margin-bottom:8px"></i>
+                                    No projects yet. Add your first project.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAĞ: Add / Edit Form -->
+    <div class="col-lg-4">
+        <div class="data-card p-4" id="project-form-card">
+            <div class="form-section-title" id="form-title">Add New Project</div>
+
+            @using (Html.BeginForm("AddProject", "Admin", FormMethod.Post,
+                new { enctype = "multipart/form-data", id = "project-form" }))
+            {
+                <input type="hidden" name="SkillID" value="@ViewBag.SkillID" />
+                <input type="hidden" name="ID" id="edit-id" value="0" />
+
+                <div class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label-custom">Project Title</label>
+                        <input class="form-control-custom" name="ProjectTitle" id="edit-title" placeholder="My Project" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Category</label>
+                        <input class="form-control-custom" name="ProjectCategory" id="edit-category" placeholder="Web / App / Card" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Date</label>
+                        <input class="form-control-custom" name="ProjectDate" id="edit-date" placeholder="2024" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Project URL</label>
+                        <input class="form-control-custom" name="ProjectURL" id="edit-url" placeholder="https://github.com/..." />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Description</label>
+                        <textarea class="form-control-custom" name="ProjectDesc" id="edit-desc" rows="3" placeholder="Project description..."></textarea>
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Project Image</label>
+                        <input type="file" class="form-control-custom" name="ProjectImageFile" accept=".jpg,.jpeg,.png,.webp" />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn-primary-custom" id="submit-btn">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                        <button type="button" class="btn-sm-action" id="reset-btn" onclick="resetForm()" style="padding:0 12px;width:auto">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function fillEditForm(id, title, category, date, url, desc) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-title').value = title;
+        document.getElementById('edit-category').value = category;
+        document.getElementById('edit-date').value = date;
+        document.getElementById('edit-url').value = (url === 'null' || url === undefined) ? '' : url;
+        document.getElementById('edit-desc').value = (desc === 'null' || desc === undefined) ? '' : desc;
+        document.getElementById('form-title').textContent = 'Edit Project';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-check-lg"></i> Update';
+        document.getElementById('project-form').setAttribute('action', '/Admin/UpdateProject');
+        document.getElementById('project-form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('edit-id').value = '0';
+        document.getElementById('edit-title').value = '';
+        document.getElementById('edit-category').value = '';
+        document.getElementById('edit-date').value = '';
+        document.getElementById('edit-url').value = '';
+        document.getElementById('edit-desc').value = '';
+        document.getElementById('form-title').textContent = 'Add New Project';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-plus-lg"></i> Add';
+        document.getElementById('project-form').setAttribute('action', '/Admin/AddProject');
+    }
+</script>
+

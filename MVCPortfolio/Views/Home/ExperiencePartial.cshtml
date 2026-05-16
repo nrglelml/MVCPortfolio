@@ -1,0 +1,58 @@
+﻿@model MVCPortfolio.Models.ViewModels.HomeViewModel
+@{
+    Layout = null;
+}
+
+
+<section id="experience" class="resume section">
+
+    <div class="container section-title" data-aos="fade-up">
+        <h2>Experience &amp; Educations</h2>
+    </div>
+
+    <div class="container">
+
+        <div class="row">
+
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+
+                <h3 class="resume-title">Education</h3>
+                @foreach (var ed in Model.Educations)
+                {
+                    <div class="resume-item">
+                        <h4>@(ed.Degree?.ToUpper()) OF @(ed.Department?.ToUpper()) </h4>
+                        <p><em>@ed.School</em></p>
+                        <h5>
+                            @(ed.StartDate.HasValue ? ed.StartDate.Value.ToString("MMM yyyy") : "—") —
+                            @(ed.EndDate.HasValue ? ed.EndDate.Value.ToString("MMM yyyy") : "Present")
+                        </h5>
+                        <p><em>@ed.GPA</em></p>
+                    </div>
+                }
+
+               
+
+            </div>
+
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+                <h3 class="resume-title">Professional Experience</h3>
+                @foreach (var ex in Model.Experiences)
+                {
+                    <div class="resume-item">
+                        <h4>@(ex.Title?.ToUpper() )</h4>
+                        <h5>
+                            @(ex.StartDate.HasValue ? ex.StartDate.Value.ToString("MMM yyyy") : "—") —
+                            @(ex.EndDate.HasValue ? ex.EndDate.Value.ToString("MMM yyyy") : "Present")
+                        </h5>
+                        <p><em>@ex.Company, @ex.Location</em></p>
+                        <p>@ex.Description</p>
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

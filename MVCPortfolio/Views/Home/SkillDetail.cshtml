@@ -1,0 +1,133 @@
+﻿@model List<MVCPortfolio.Models.Entity.Projects>
+@{
+    ViewBag.Title = "Skill Detail";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="main">
+
+    <div class="page-title" data-aos="fade">
+        <div class="container">
+            <nav class="breadcrumbs">
+                <ol>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/#skills">Skills</a></li>
+                    <li class="current">@ViewBag.SkillTitle</li>
+                </ol>
+            </nav>
+            <h1>@ViewBag.SkillTitle</h1>
+        </div>
+    </div>
+
+    <section class="portfolio-details section">
+        <div class="container" data-aos="fade-up">
+
+            @if (!Model.Any())
+            {
+                <div style="text-align:center;padding:60px;color:#888">
+                    <i class="bi bi-folder2" style="font-size:48px;display:block;margin-bottom:12px"></i>
+                    <p>No projects found for this skill yet.</p>
+                </div>
+            }
+
+            @foreach (var p in Model)
+            {
+                <div class="card mb-5" style="border:1px solid #e0e0e0;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06)">
+
+                    <!-- Swiper: ProjectImages -->
+                    @if (p.ProjectImages != null && p.ProjectImages.Any())
+                    {
+                        <div class="portfolio-details-slider swiper init-swiper">
+                            <script type="application/json" class="swiper-config">
+                                {
+                                  "loop": true,
+                                  "speed": 600,
+                                  "autoplay": { "delay": 5000 },
+                                  "slidesPerView": "auto",
+                                  "navigation": {
+                                    "nextEl": ".swiper-button-next",
+                                    "prevEl": ".swiper-button-prev"
+                                  },
+                                  "pagination": {
+                                    "el": ".swiper-pagination",
+                                    "type": "bullets",
+                                    "clickable": true
+                                  }
+                                }
+                            </script>
+                            <div class="swiper-wrapper align-items-center">
+                                @foreach (var img in p.ProjectImages)
+                                {
+                                    <div class="swiper-slide" style="display:flex;align-items:center;justify-content:center;background:#f8f8f8;max-height:500px;">
+                                        <img src="@Url.Content("~/uploads/projects/" + img.ImagePath)"
+                                             style="max-height:500px;width:auto;max-width:100%;display:block;object-fit:contain;"
+                                             alt="@p.ProjectTitle" />
+                                    </div>
+                                }
+                            </div>
+                            <div class="swiper-button-prev"></div>
+                            <div class="swiper-button-next"></div>
+                            <div class="swiper-pagination"></div>
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(p.ProjectImage))
+                    {
+                        <div style="display:flex;align-items:center;justify-content:center;background:#f8f8f8;max-height:500px;overflow:hidden;">
+                            <img src="@Url.Content("~/uploads/" + p.ProjectImage)"
+                                 style="max-height:500px;width:auto;max-width:100%;display:block;object-fit:contain;"
+                                 alt="@p.ProjectTitle" />
+                        </div>
+                    }
+
+                    <!-- Proje Detayları -->
+                    <div class="row gy-4 p-4">
+
+                        <div class="col-lg-8" data-aos="fade-up">
+                            <div class="portfolio-description">
+                                <h2>@p.ProjectTitle</h2>
+                                <p>@p.ProjectDesc</p>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                            <div class="portfolio-info">
+                                <h3>Project Information</h3>
+                                <ul>
+                                    <li>
+                                        <strong>Category</strong>
+                                        @p.ProjectCategory
+                                    </li>
+                                    <li>
+                                        <strong>Project Date</strong>
+                                        @p.ProjectDate
+                                    </li>
+                                    @if (!string.IsNullOrEmpty(p.ProjectURL))
+                                    {
+                                        <li>
+                                            <strong>Project URL</strong>
+                                            <a href="@p.ProjectURL" target="_blank">@p.ProjectURL</a>
+                                        </li>
+                                        <li>
+                                            <a href="@p.ProjectURL" target="_blank" class="btn-visit align-self-start">
+                                                Visit Website
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Projeler arası ayraç -->
+                if (p != Model.Last())
+                {
+                    <hr style="border:none;border-top:2px dashed #e0e0e0;margin:20px 0 40px" />
+                }
+            }
+
+        </div>
+    </section>
+
+</main>

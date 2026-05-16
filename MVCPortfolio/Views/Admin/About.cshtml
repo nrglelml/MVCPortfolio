@@ -1,0 +1,123 @@
+﻿@model IEnumerable<MVCPortfolio.Models.Entity.AboutMe>
+@{
+    ViewBag.Title = "About";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@foreach (var i in Model)
+{
+    <div class="row g-3">
+
+        <!-- SOL: Önizleme -->
+        <div class="col-lg-5">
+            <div class="data-card p-4">
+                <div class="text-center mb-4">
+                    @if (!string.IsNullOrEmpty(i.Image))
+                    {
+                        <img src="~/uploads/@i.Image"
+                             style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 12px;display:block;" />
+                    }
+                    else
+                    {
+                        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff;margin:0 auto 12px">
+                            @i.Name?.Substring(0, 1)
+                        </div>
+                    }
+                    <div style="font-size:16px;font-weight:700">@i.Name @i.Surname</div>
+                    <div style="font-size:12px;color:var(--muted)">@i.Title</div>
+                </div>
+                <div class="about-field"><span class="about-key">First Name</span><span class="about-val">@i.Name</span></div>
+                <div class="about-field"><span class="about-key">Last Name</span><span class="about-val">@i.Surname</span></div>
+                <div class="about-field"><span class="about-key">Phone</span><span class="about-val">@i.Phone</span></div>
+                <div class="about-field"><span class="about-key">Email</span><span class="about-val">@i.Mail</span></div>
+                <div class="about-field"><span class="about-key">Birthday</span><span class="about-val">@i.Birthday</span></div>
+                <div class="about-field"><span class="about-key">Degree</span><span class="about-val">@i.Degree</span></div>
+                <div class="about-field"><span class="about-key">City</span><span class="about-val">@i.City</span></div>
+                <div class="about-field"><span class="about-key">Address</span><span class="about-val">@i.Address</span></div>
+                <div class="about-field"><span class="about-key">Description</span><span class="about-val">@i.Description</span></div>
+            </div>
+        </div>
+
+        <!-- SAĞ: Düzenleme formu -->
+        <div class="col-lg-7">
+            <div class="data-card p-4">
+                <div class="form-section-title">Edit Information</div>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div style="background:rgba(0,212,170,.1);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;">
+                        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                    </div>
+                }
+
+                @using (Html.BeginForm("UpdateAbout", "Admin", FormMethod.Post,
+                    new { enctype = "multipart/form-data" }))
+                {
+                   <input type="hidden" name="ID" value="@i.ID" />
+
+                   <div class="row g-3">
+                       <div class="col-6">
+                           <label class="form-label-custom">First Name</label>
+                           <input class="form-control-custom" name="Name" value="@i.Name" />
+                       </div>
+                       <div class="col-6">
+                           <label class="form-label-custom">Last Name</label>
+                           <input class="form-control-custom" name="Surname" value="@i.Surname" />
+                       </div>
+                       <div class="col-6">
+                           <label class="form-label-custom">Title</label>
+                           <input class="form-control-custom" name="Title" value="@i.Title" />
+                       </div>
+                       <div class="col-6">
+                           <label class="form-label-custom">City</label>
+                           <input class="form-control-custom" name="City" value="@i.City" />
+                       </div>
+                       <div class="col-6">
+                           <label class="form-label-custom">Phone</label>
+                           <input class="form-control-custom" name="Phone" value="@i.Phone" />
+                       </div>
+                       <div class="col-12">
+                           <label class="form-label-custom">Email</label>
+                           <input class="form-control-custom" type="email" name="Mail" value="@i.Mail" />
+                       </div>
+                       <div class="col-6">
+                           <label class="form-label-custom">Birthday</label>
+                           <input class="form-control-custom" type="date" name="Birthday" value="@i.Birthday" />
+                       </div>
+                       <div class="col-6">
+                           <label class="form-label-custom">Degree</label>
+                           <input class="form-control-custom" name="Degree" value="@i.Degree" />
+                       </div>
+                       <div class="col-12">
+                           <label class="form-label-custom">Address</label>
+                           <input class="form-control-custom" name="Address" value="@i.Address" />
+                       </div>
+                       <div class="col-12">
+                           <label class="form-label-custom">Description</label>
+                           <textarea class="form-control-custom" name="Description" rows="3">@i.Description</textarea>
+                       </div>
+
+                       <!-- Resim yükleme -->
+                       <div class="col-12">
+                           <label class="form-label-custom">Profile Photo</label>
+                           <input type="file" class="form-control-custom" name="ImageFile" accept=".jpg,.jpeg,.png,.webp" />
+                           @if (!string.IsNullOrEmpty(i.Image))
+                           {
+                               <div style="margin-top:8px;font-size:12px;color:var(--muted)">
+                                   <i class="bi bi-image me-1"></i>Current: @i.Image
+                               </div>
+                           }
+                       </div>
+
+                       <div class="col-12">
+                           <button type="submit" class="btn-primary-custom">
+                               <i class="bi bi-check-lg"></i> Save
+                           </button>
+                       </div>
+                   </div>
+                }
+            </div>
+        </div>
+
+    </div>
+}

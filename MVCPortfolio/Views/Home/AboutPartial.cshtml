@@ -1,0 +1,61 @@
+﻿@using MVCPortfolio.Models.Entity
+@model List<AboutMe>
+@{
+    Layout = null;
+}
+<!-- About Section -->
+<section id="about" class="about section">
+
+    @foreach (var i in Model)
+    {
+        <div class="container section-title" data-aos="fade-up">
+            <h2>About</h2>
+          
+        </div>
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4 justify-content-center">
+                <div class="col-lg-3">
+                    @if (!string.IsNullOrEmpty(i.Image))
+                    {
+                        <img src="@Url.Content("~/uploads/" + i.Image)" class="img-fluid" alt="">
+                    }
+                    else
+                    {
+                        <img src="~/web/assets/img/default-profile.png" class="img-fluid" alt="">
+                    }
+                </div>
+                <div class="col-lg-8 content">
+                    <h2>@i.Title</h2>
+                    
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <ul>
+                                <li><i class="bi bi-chevron-right"></i> <strong>Birthday:</strong> <span>@i.Birthday</span></li>
+                                <li><i class="bi bi-chevron-right"></i> <strong>Phone:</strong> <span>@i.Phone</span></li>
+                                <li><i class="bi bi-chevron-right"></i> <strong>Email:</strong> <span>@i.Mail</span></li>
+
+                            </ul>
+                        </div>
+                        <div class="col-lg-6">
+                            <ul>
+
+                                <li><i class="bi bi-chevron-right"></i> <strong>Degree:</strong> <span>@i.Degree</span></li>
+                                <li><i class="bi bi-chevron-right"></i> <strong>City:</strong> <span>@i.City</span></li>
+                               
+
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="py-3">
+                        @i.Description
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    }
+
+
+</section><!-- /About Section -->

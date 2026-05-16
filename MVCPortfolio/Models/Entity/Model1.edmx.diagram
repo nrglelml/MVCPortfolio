@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="f5fa40be5d90411f8f57da2fe19f250a" Name="Diagram1">
+        <EntityTypeShape EntityType="DBPortfolioModel.Admin" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DBPortfolioModel.Certificates" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DBPortfolioModel.Contact" Width="1.5" PointX="4.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DBPortfolioModel.Interests" Width="1.5" PointX="4.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DBPortfolioModel.AboutMe" Width="1.5" PointX="6.75" PointY="4.25" />
+        <EntityTypeShape EntityType="DBPortfolioModel.SocialMedia" Width="1.5" PointX="6.625" PointY="1" />
+        <EntityTypeShape EntityType="DBPortfolioModel.Projects" Width="1.5" PointX="4.375" PointY="6.75" />
+        <EntityTypeShape EntityType="DBPortfolioModel.Skills" Width="1.5" PointX="2.125" PointY="7.125" />
+        <AssociationConnector Association="DBPortfolioModel.FK_Projects_Skills" />
+        <EntityTypeShape EntityType="DBPortfolioModel.ProjectImages" Width="1.5" PointX="6.625" PointY="7.875" />
+        <AssociationConnector Association="DBPortfolioModel.FK_ProjectImages_Projects" />
+        <EntityTypeShape EntityType="DBPortfolioModel.Educations" Width="1.5" PointX="0.5" PointY="2.625" />
+        <EntityTypeShape EntityType="DBPortfolioModel.Experiences" Width="1.5" PointX="2.375" PointY="4.375" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

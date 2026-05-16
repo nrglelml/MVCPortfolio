@@ -1,0 +1,13 @@
+﻿# Visual Studio
+.vs/
+bin/
+obj/
+packages/
+*.user
+*.suo
+
+# Hassas bilgiler
+Web.config
+
+# Kullanıcı yüklemeleri
+uploads/

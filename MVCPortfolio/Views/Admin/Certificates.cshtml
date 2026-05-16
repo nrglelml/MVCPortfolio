@@ -1,0 +1,254 @@
+﻿@model List<MVCPortfolio.Models.Entity.Certificates>
+@{
+    ViewBag.Title = "Certificates";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div style="background:rgba(0,212,170,.1);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+
+<div class="row g-3">
+
+    <!-- SOL: Liste -->
+    <div class="col-lg-8">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="bi bi-award me-2" style="color:var(--accent)"></i>Certificates</h5>
+                <div class="d-flex gap-2">
+                    
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="cert-table">
+                    <thead>
+                        <tr>
+                            <th>Icon</th>
+                            <th>Title</th>
+                            <th>Issuer</th>
+                            <th>Category</th>
+                            <th>Issue Date</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="icon-blob"
+                                         style="background:rgba(108,99,255,.1);color:var(--accent)">
+                                        <i class="@i.IconClass"></i>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div><strong>@i.Title</strong></div>
+                                    <div style="font-size:11px;color:var(--muted)">@i.Issuer</div>
+                                </td>
+                                <td>@i.Issuer</td>
+                                <td><span class="badge-cat">@i.Category</span></td>
+                                <td class="td-mono">@(i.IssueDate.HasValue ? i.IssueDate.Value.ToString("MMM yyyy") : "—")</td>
+                                <td class="td-mono">@(i.ExpiryDate.HasValue ? i.ExpiryDate.Value.ToString("MMM yyyy") : "—")</td>
+                                <td>
+                                    @{
+                                        bool isActive = i.IsActive == true;
+                                        bool isExpired = i.ExpiryDate.HasValue && i.ExpiryDate.Value < DateTime.Now;
+                                    }
+                                    @if (isExpired)
+                                    {
+                                        <span class="badge-status badge-expired">Expired</span>
+                                    }
+                                    else if (isActive)
+                                    {
+                                        <span class="badge-status badge-active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-inactive">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn-sm-action" title="Edit"
+                                                onclick="fillEditForm(
+                                                    @i.ID,
+                                                    '@Html.Raw(i.Title)',
+                                                    '@Html.Raw(i.Issuer)',
+                                                    '@Html.Raw(i.Category)',
+                                                    '@Html.Raw(i.IconClass)',
+                                                    '@(i.IssueDate.HasValue ? i.IssueDate.Value.ToString("yyyy-MM-dd") : "")',
+                                                    '@(i.ExpiryDate.HasValue ? i.ExpiryDate.Value.ToString("yyyy-MM-dd") : "")',
+                                                    '@Html.Raw(i.CredentialUrl)',
+                                                    '@Html.Raw(i.CredentialId)',
+                                                    @(i.IsActive == true ? "true" : "false"))">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @using (Html.BeginForm("DeleteCertificate", "Admin", FormMethod.Post))
+                                        {
+                                            <input type="hidden" name="id" value="@i.ID" />
+                                            <button type="submit" class="btn-sm-action del"
+                                                    onclick="return confirm('Delete @Html.Raw(i.Title)?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">
+                                    <i class="bi bi-award" style="font-size:32px;display:block;margin-bottom:8px"></i>
+                                    No certificates yet.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAĞ: Add/Edit Form -->
+    <div class="col-lg-4">
+        <div class="data-card p-4" id="cert-form-card">
+            <div class="form-section-title" id="form-title">Add New Certificate</div>
+
+            @using (Html.BeginForm("AddCertificate", "Admin", FormMethod.Post,
+                new { id = "cert-form" }))
+            {
+                <input type="hidden" name="ID" id="edit-id" value="0" />
+
+                <div class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label-custom">Title</label>
+                        <input class="form-control-custom" name="Title" id="edit-title" placeholder="AZ-900" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Issuer</label>
+                        <input class="form-control-custom" name="Issuer" id="edit-issuer" placeholder="Microsoft" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Category</label>
+                        <input class="form-control-custom" name="Category" id="edit-category" placeholder="Cloud" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Icon Class</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <input class="form-control-custom" name="IconClass" id="edit-iconclass"
+                                   placeholder="bi bi-award" oninput="previewIcon(this.value)" />
+                            <div id="icon-preview"
+                                 style="width:36px;height:36px;border-radius:8px;background:rgba(108,99,255,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                                <i id="icon-preview-i" class="bi bi-award" style="color:var(--accent);font-size:18px"></i>
+                            </div>
+                        </div>
+                        <div style="font-size:11px;color:var(--muted);margin-top:4px">
+                            Bootstrap Icons: bi bi-award, bi bi-cloud, bi bi-google...
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Issue Date</label>
+                        <input class="form-control-custom" name="IssueDate" id="edit-issuedate" type="date" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Expiry Date</label>
+                        <input class="form-control-custom" name="ExpiryDate" id="edit-expirydate" type="date" />
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <input type="checkbox" id="no-expiry" onchange="toggleExpiry(this)"
+                                   style="width:16px;height:16px;accent-color:var(--accent)" />
+                            <label for="no-expiry" class="form-label-custom" style="margin:0">No Expiry</label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Credential URL</label>
+                        <input class="form-control-custom" name="CredentialUrl" id="edit-credentialurl" placeholder="https://..." />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Credential ID</label>
+                        <input class="form-control-custom" name="CredentialId" id="edit-credentialid" placeholder="ABC-123" />
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="checkbox" name="IsActive" id="edit-isactive" value="true" checked
+                               style="width:16px;height:16px;accent-color:var(--accent)" />
+                        <label for="edit-isactive" class="form-label-custom" style="margin:0">Active</label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn-primary-custom" id="submit-btn">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                        <button type="button" class="btn-sm-action" onclick="resetForm()"
+                                style="padding:0 12px;width:auto">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewIcon(val) {
+        document.getElementById('icon-preview-i').className = val + ' ' + 'bi';
+        // Bootstrap icons class formatı: "bi bi-award"
+        document.getElementById('icon-preview-i').className = val;
+    }
+
+    function toggleExpiry(checkbox) {
+        var input = document.getElementById('edit-expirydate');
+        input.disabled = checkbox.checked;
+        if (checkbox.checked) input.value = '';
+    }
+
+    function fillEditForm(id, title, issuer, category, iconclass, issuedate, expirydate, credentialurl, credentialid, isactive) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-title').value = title;
+        document.getElementById('edit-issuer').value = issuer;
+        document.getElementById('edit-category').value = category;
+        document.getElementById('edit-iconclass').value = iconclass;
+        previewIcon(iconclass);
+        document.getElementById('edit-issuedate').value = issuedate;
+        document.getElementById('edit-expirydate').value = expirydate;
+        document.getElementById('no-expiry').checked = expirydate === '';
+        document.getElementById('edit-expirydate').disabled = expirydate === '';
+        document.getElementById('edit-credentialurl').value = credentialurl;
+        document.getElementById('edit-credentialid').value = credentialid;
+        document.getElementById('edit-isactive').checked = isactive;
+        document.getElementById('form-title').textContent = 'Edit Certificate';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-check-lg"></i> Update';
+        document.getElementById('cert-form').setAttribute('action', '/Admin/UpdateCertificate');
+        document.getElementById('cert-form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('edit-id').value = '0';
+        document.getElementById('edit-title').value = '';
+        document.getElementById('edit-issuer').value = '';
+        document.getElementById('edit-category').value = '';
+        document.getElementById('edit-iconclass').value = '';
+        document.getElementById('edit-issuedate').value = '';
+        document.getElementById('edit-expirydate').value = '';
+        document.getElementById('edit-expirydate').disabled = false;
+        document.getElementById('no-expiry').checked = false;
+        document.getElementById('edit-credentialurl').value = '';
+        document.getElementById('edit-credentialid').value = '';
+        document.getElementById('edit-isactive').checked = true;
+        document.getElementById('form-title').textContent = 'Add New Certificate';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-plus-lg"></i> Add';
+        document.getElementById('cert-form').setAttribute('action', '/Admin/AddCertificate');
+    }
+
+    function filterTable() {
+        var input = document.getElementById('search-input').value.toLowerCase();
+        var rows = document.querySelectorAll('#cert-table tbody tr');
+        rows.forEach(function(row) {
+            row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+        });
+    }
+</script>

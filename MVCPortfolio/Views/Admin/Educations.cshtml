@@ -1,0 +1,190 @@
+﻿@model List<MVCPortfolio.Models.Entity.Educations>
+@{
+    ViewBag.Title = "Educations";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+
+@if (TempData["Success"] != null)
+{
+    <div style="background:rgba(0,212,170,.1);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+
+<div class="row g-3">
+
+    <div class="col-lg-8">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="bi bi-bar-chart-line me-2" style="color:var(--accent)"></i>Educations</h5>
+                <span style="font-size:12px;color:var(--muted)">@Model.Count() education</span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>School/University</th>
+                            <th>Department</th>
+                            <th>Degree</th>
+                            <th>GPA</th>
+                            <th>Graduation Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model)
+                        {
+                            <tr>
+                                <td class="td-mono">@i.ID</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <strong>@i.School</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    @i.Department
+                                </td>
+                                <td>@i.Degree</td>
+                                <td class="td-mono">@i.GPA</td>
+                               
+                                <td class="td-mono">
+                                    @(i.StartDate.HasValue ? i.StartDate.Value.ToString("MMM yyyy") : "—") —
+                                    @(i.EndDate.HasValue ? i.EndDate.Value.ToString("MMM yyyy") : "Present")
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+
+                                        <button class="btn-sm-action" title="Edit"
+                                                onclick="fillEditForm(@i.ID, '@Html.Raw(i.School)', '@Html.Raw(i.Department)', '@Html.Raw(i.Degree)', '@Html.Raw(i.GPA)', '@(i.StartDate.HasValue ? i.StartDate.Value.ToString("yyyy-MM-dd") : "")', '@(i.EndDate.HasValue ? i.EndDate.Value.ToString("yyyy-MM-dd") : "")')">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @using (Html.BeginForm("DeleteEducation", "Admin", FormMethod.Post))
+                                        {
+                                            <input type="hidden" name="id" value="@i.ID" />
+                                            <button type="submit" class="btn-sm-action del"
+                                                    onclick="return confirm('Delete @i.School?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">
+                                    <i class="bi bi-mortarboard" style="font-size:32px;display:block;margin-bottom:8px"></i>
+                                    No education yet. Add your first.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!--  Add / Edit Form -->
+    <div class="col-lg-4">
+        <div class="data-card p-4" id="education-form-card">
+            <div class="form-section-title" id="form-title">Add New Education</div>
+
+            @using (Html.BeginForm("AddEducation", "Admin", FormMethod.Post,
+                new { enctype = "multipart/form-data", id = "education-form" }))
+            {
+                <input type="hidden" name="ID" id="edit-id" value="0" />
+
+                <div class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label-custom">School/University</label>
+                        <input class="form-control-custom" name="School" id="edit-school" placeholder="Harvard" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Department</label>
+                        <input class="form-control-custom" name="Department" id="edit-department" placeholder="Computer Engineer" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Degree</label>
+                        <input class="form-control-custom" name="Degree" id="edit-degree" placeholder="Master" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">GPA</label>
+                        <input class="form-control-custom" name="GPA" id="edit-gpa" placeholder="2.90/5" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Start Date</label>
+                        <input class="form-control-custom" name="StartDate" id="edit-startdate" type="date" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">End Date</label>
+                        <input class="form-control-custom" name="EndDate" id="edit-enddate" type="date" />
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <input type="checkbox" id="is-present" onchange="togglePresent(this)"
+                                   style="width:16px;height:16px;accent-color:var(--accent)" />
+                            <label for="is-present" class="form-label-custom" style="margin:0">Present</label>
+                        </div>
+                    </div>
+
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn-primary-custom" id="submit-btn">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                        <button type="button" class="btn-sm-action" onclick="resetForm()"
+                                style="padding:0 12px;width:auto">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+<script>
+    
+    function fillEditForm(id, school, department, degree, GPA, startdate,enddate) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-school').value = school;
+        document.getElementById('edit-department').value = department;
+        document.getElementById('edit-degree').value = degree;
+        document.getElementById('edit-gpa').value = GPA;
+        document.getElementById('edit-startdate').value = startdate;
+
+        var isPresent = enddate === '';
+        document.getElementById('is-present').checked = isPresent;
+        document.getElementById('edit-enddate').value = isPresent ? '' : enddate;
+        document.getElementById('edit-enddate').disabled = isPresent;
+
+        document.getElementById('form-title').textContent = 'Edit Education';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-check-lg"></i> Update';
+        document.getElementById('education-form').setAttribute('action', '/Admin/UpdateEducation');
+        document.getElementById('education-form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+   
+    function resetForm() {
+        document.getElementById('edit-id').value = '0';
+        document.getElementById('edit-school').value = '';
+        document.getElementById('edit-department').value = '';
+        document.getElementById('edit-degree').value = '';
+        document.getElementById('edit-gpa').value = '';
+        document.getElementById('edit-startdate').value = '';
+        document.getElementById('edit-enddate').value = '';
+        document.getElementById('edit-enddate').disabled = false;
+        document.getElementById('is-present').checked = false;
+        document.getElementById('form-title').textContent = 'Add New Education';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-plus-lg"></i> Add';
+        document.getElementById('education-form').setAttribute('action', '/Admin/AddEducation');
+    }
+
+    function togglePresent(checkbox) {
+        var endDateInput = document.getElementById('edit-enddate');
+        endDateInput.disabled = checkbox.checked;
+        if (checkbox.checked) endDateInput.value = '';
+    }
+</script>

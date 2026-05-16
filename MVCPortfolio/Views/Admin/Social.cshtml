@@ -1,0 +1,105 @@
+﻿@model List<MVCPortfolio.Models.Entity.SocialMedia>
+@{
+    ViewBag.Title = "Social";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+
+@if (TempData["Success"] != null)
+{
+    <div style="background:rgba(0,212,170,.1);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+<div class="row g-3">
+
+    <div class="col-lg-8">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="bi bi-bar-chart-line me-2" style="color:var(--accent)"></i>Social Media Platforms</h5>
+                <span style="font-size:12px;color:var(--muted)">@Model.Count() platforms</span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Platform</th>
+                            <th>URL</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model)
+                        {
+                            <tr>
+                                <td class="td-mono">01</td>
+                                <td><div class="d-flex align-items-center gap-2"><i class="bi bi-@i.MediaName.ToLower()" style="font-size:18px"></i><strong>@i.MediaName</strong></div></td>
+                                <td><a href="@i.MediaURL" style="color:var(--accent);font-size:12px">@i.MediaURL</a></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+
+                                        @using (Html.BeginForm("DeleteSocial", "Admin", FormMethod.Post))
+                                        {
+                                            <input type="hidden" name="id" value="@i.ID" />
+                                            <button type="submit" class="btn-sm-action del"
+                                                    onclick="return confirm('Delete @i.MediaName?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="data-card p-4" id="skill-form-card">
+                <div class="form-section-title" id="form-title">Add New Platform</div>
+
+                @using (Html.BeginForm("AddSocial", "Admin", FormMethod.Post,
+                    new { enctype = "multipart/form-data", id = "skill-form" }))
+                {
+                    <input type="hidden" name="ID" id="edit-id" value="0" />
+
+                    <div class="d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label-custom">Platform</label>
+                            <input class="form-control-custom" name="MediaName" id="edit-title" placeholder="Github" />
+                        </div>
+                        <div>
+                            <label class="form-label-custom">Platform URL</label>
+                            <input class="form-control-custom" name="MediaURl" id="edit-title"  placeholder="github.com/username" />
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn-primary-custom" id="submit-btn">
+                                <i class="bi bi-plus-lg"></i> Add
+                            </button>
+                            <button type="button" class="btn-sm-action" onclick="resetForm()"
+                                    style="padding:0 12px;width:auto">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+<script>
+            function resetForm() {
+                document.getElementById('edit-id').value = '0';
+                document.getElementById('edit-title').value = '';
+                document.getElementById('edit-order').value = '';
+                document.getElementById('edit-active').checked = true;
+                document.getElementById('form-title').textContent = 'Add New Platform';
+                document.getElementById('submit-btn').innerHTML = '<i class="bi bi-plus-lg"></i> Add';
+                document.getElementById('skill-form').action = '/Admin/AddSocial';
+            }
+        </script>

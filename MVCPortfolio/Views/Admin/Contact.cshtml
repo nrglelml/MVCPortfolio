@@ -1,0 +1,48 @@
+﻿@model List<MVCPortfolio.Models.Entity.Contact>
+@{
+    ViewBag.Title = "Contact";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="data-card">
+    <div class="data-card-header">
+        <h5><i class="bi bi-envelope me-2" style="color:var(--accent)"></i>Contact Messages</h5>
+        
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Subject</th>
+                    <th>Message</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in Model)
+                {
+                    <tr>
+                        <td><strong>@i.Name</strong></td>
+                        <td style="color:var(--muted);font-size:12px">@i.Email</td>
+                        <td>@i.Subject</td>
+                        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)">@i.Message</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                @using (Html.BeginForm("DeleteContact", "Admin", FormMethod.Post))
+                                {
+                                    <input type="hidden" name="id" value="@i.ID" />
+                                    <button type="submit" class="btn-sm-action del"
+                                            onclick="return confirm('Delete @i.Name Message?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

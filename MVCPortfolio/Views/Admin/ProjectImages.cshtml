@@ -1,0 +1,96 @@
+﻿@model IEnumerable<MVCPortfolio.Models.Entity.ProjectImages>
+@{
+    ViewBag.Title = "Project Images";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/Admin/Projects?skillId=@ViewBag.SkillID" class="btn-sm-action">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <div style="font-size:16px;font-weight:700">@ViewBag.ProjectTitle</div>
+        <div style="font-size:12px;color:var(--muted)">Gallery — @Model.Count() images</div>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div style="background:rgba(0,212,170,.1);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+
+<!-- Upload Form -->
+<div class="data-card p-4 mb-4">
+    <div class="form-section-title">Upload Images</div>
+    @using (Html.BeginForm("AddProjectImages", "Admin", FormMethod.Post,
+        new { enctype = "multipart/form-data" }))
+    {
+        <input type="hidden" name="projectId" value="@ViewBag.ProjectID" />
+        <div class="d-flex align-items-end gap-3">
+            <div style="flex:1">
+                <label class="form-label-custom">Select Images (multiple)</label>
+                <input type="file" class="form-control-custom" name="ImageFiles"
+                       accept=".jpg,.jpeg,.png,.webp" multiple
+                       onchange="previewImages(this)" />
+            </div>
+            <button type="submit" class="btn-primary-custom">
+                <i class="bi bi-cloud-upload"></i> Upload
+            </button>
+        </div>
+       
+        <div id="preview-container" class="d-flex flex-wrap gap-2 mt-3"></div>
+    }
+</div>
+
+
+<div class="data-card p-4">
+    <div class="form-section-title">Gallery</div>
+    @if (Model.Any())
+    {
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">
+            @foreach (var img in Model)
+            {
+                <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);aspect-ratio:4/3;background:var(--surface2)">
+                    <img src="~/uploads/projects/@img.ImagePath"
+                         style="width:100%;height:100%;object-fit:cover;" />
+                  
+                    @using (Html.BeginForm("DeleteProjectImage", "Admin", FormMethod.Post))
+                    {
+                        <input type="hidden" name="id" value="@img.ID" />
+                        <button type="submit"
+                                onclick="return confirm('Delete this image?')"
+                                style="position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:6px;background:rgba(255,92,92,.85);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="text-align:center;padding:40px;color:var(--muted)">
+            <i class="bi bi-images" style="font-size:40px;display:block;margin-bottom:10px"></i>
+            No images yet. Upload your first image.
+        </div>
+    }
+</div>
+
+<script>
+function previewImages(input) {
+    const container = document.getElementById('preview-container');
+    container.innerHTML = '';
+    Array.from(input.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const div = document.createElement('div');
+            div.style.cssText = 'width:80px;height:60px;border-radius:6px;overflow:hidden;border:1px solid var(--border)';
+            div.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover"/>`;
+            container.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>

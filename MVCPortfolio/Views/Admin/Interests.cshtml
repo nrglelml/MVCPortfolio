@@ -1,0 +1,169 @@
+﻿@model List<MVCPortfolio.Models.Entity.Interests>
+@{
+    ViewBag.Title = "Interests";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div style="background:rgba(0,212,170,.1);border:1px solid var(--success);color:var(--success);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+
+<div class="row g-3">
+
+    <!-- SOL: Liste -->
+    <div class="col-lg-8">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="bi bi-heart me-2" style="color:var(--accent)"></i>Interests</h5>
+                <span style="font-size:12px;color:var(--muted)">@Model.Count() interests</span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="width:48px;height:48px;border-radius:10px;overflow:hidden;background:var(--surface2);border:1px solid var(--border);flex-shrink:0">
+                                        @if (!string.IsNullOrEmpty(i.Image))
+                                        {
+                                            <img src="@Url.Content("~/uploads/" + i.Image)"
+                                                 style="width:100%;height:100%;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                                <td><strong>@i.Title</strong></td>
+                                <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)">
+                                    @i.Description
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn-sm-action" title="Edit"
+                                                onclick="fillEditForm(@i.ID, '@Html.Raw(i.Title)', '@Html.Raw(i.Description)')">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @using (Html.BeginForm("DeleteInterest", "Admin", FormMethod.Post))
+                                        {
+                                            <input type="hidden" name="id" value="@i.ID" />
+                                            <button type="submit" class="btn-sm-action del"
+                                                    onclick="return confirm('Delete @Html.Raw(i.Title)?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="4" style="text-align:center;padding:32px;color:var(--muted)">
+                                    <i class="bi bi-heart" style="font-size:32px;display:block;margin-bottom:8px"></i>
+                                    No interests yet.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAĞ: Add/Edit Form -->
+    <div class="col-lg-4">
+        <div class="data-card p-4" id="interest-form-card">
+            <div class="form-section-title" id="form-title">Add New Interest</div>
+
+            @using (Html.BeginForm("AddInterest", "Admin", FormMethod.Post,
+                new { enctype = "multipart/form-data", id = "interest-form" }))
+            {
+                <input type="hidden" name="ID" id="edit-id" value="0" />
+
+                <div class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label-custom">Title</label>
+                        <input class="form-control-custom" name="Title" id="edit-title" placeholder="Photography" />
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Description</label>
+                        <textarea class="form-control-custom" name="Description" id="edit-description" rows="3"
+                                  placeholder="Tell about this interest..."></textarea>
+                    </div>
+                    <div>
+                        <label class="form-label-custom">Image</label>
+                        <input type="file" class="form-control-custom" name="ImageFile"
+                               accept=".jpg,.jpeg,.png,.webp" onchange="previewImage(this)" />
+                        <div id="image-preview" style="margin-top:8px;display:none">
+                            <img id="preview-img"
+                                 style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />
+                        </div>
+                        <div id="current-image" style="margin-top:6px;font-size:12px;color:var(--muted);display:none">
+                            <i class="bi bi-image me-1"></i><span id="current-image-name"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn-primary-custom" id="submit-btn">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                        <button type="button" class="btn-sm-action" onclick="resetForm()"
+                                style="padding:0 12px;width:auto">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('preview-img').src = e.target.result;
+                document.getElementById('image-preview').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function fillEditForm(id, title, description) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-title').value = title;
+        document.getElementById('edit-description').value = description;
+        document.getElementById('form-title').textContent = 'Edit Interest';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-check-lg"></i> Update';
+        document.getElementById('interest-form').setAttribute('action', '/Admin/UpdateInterest');
+        document.getElementById('interest-form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('edit-id').value = '0';
+        document.getElementById('edit-title').value = '';
+        document.getElementById('edit-description').value = '';
+        document.getElementById('image-preview').style.display = 'none';
+        document.getElementById('current-image').style.display = 'none';
+        document.getElementById('form-title').textContent = 'Add New Interest';
+        document.getElementById('submit-btn').innerHTML = '<i class="bi bi-plus-lg"></i> Add';
+        document.getElementById('interest-form').setAttribute('action', '/Admin/AddInterest');
+    }
+</script>

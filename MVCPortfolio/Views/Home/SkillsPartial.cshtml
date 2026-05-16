@@ -1,0 +1,61 @@
+﻿@model List<MVCPortfolio.Models.Entity.Skills>
+@{
+    Layout = null;
+}
+
+@{
+    var categories = Model
+        .SelectMany(s => s.Projects)
+        .Select(p => p.ProjectCategory)
+        .Where(c => !string.IsNullOrEmpty(c))
+        .Distinct()
+        .ToList();
+}
+
+<section id="skills" class="portfolio section">
+    <div class="container section-title" data-aos="fade-up">
+        <h2>Skills</h2>
+    </div>
+
+    <div class="container">
+        <div class="isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">
+
+            <ul class="portfolio-filters isotope-filters" data-aos="fade-up" data-aos-delay="100">
+                <li data-filter="*" class="filter-active">All</li>
+                @foreach (var cat in categories)
+                {
+                    <li data-filter=".filter-@cat.ToLower()">@cat</li>
+                }
+            </ul>
+
+            <div class="row gy-4 isotope-container" data-aos="fade-up" data-aos-delay="200">
+                @foreach (var i in Model)
+                {
+                    
+                        var firstCategory = i.Projects
+                            .Select(p => p.ProjectCategory)
+                            .Where(c => !string.IsNullOrEmpty(c))
+                            .FirstOrDefault()?.ToLower() ?? "other";
+                    
+                    <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-@firstCategory">
+                        @if (!string.IsNullOrEmpty(i.SkillImage))
+                        {
+                            <img src="@Url.Content("~/uploads/" + i.SkillImage)" class="img-fluid" alt="" />
+                        }
+                        else
+                        {
+                            <img src="~/web/assets/img/code.jpeg" class="img-fluid" alt="" />
+                        }
+                        <div class="portfolio-info">
+                            <h4>@i.SkillTitle</h4>
+                            <a href="/Home/SkillDetail/@i.ID" title="More Details" class="details-link">
+                                <i class="bi bi-link-45deg"></i>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</section>

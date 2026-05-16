@@ -1,0 +1,29 @@
+﻿@model MVCPortfolio.Models.ViewModels.HomeViewModel
+@{
+    Layout = null;
+}
+
+<div class="container">
+    <h3 class="sitename">@Model.AboutMe.Name @Model.AboutMe.Surname</h3>
+    <p>@Model.AboutMe.Description</p>
+
+    <div class="social-links d-flex justify-content-center">
+        @foreach (var s in Model.SocialMedias)
+        {
+            <a href="@s.MediaURL" target="_blank">
+                @{
+                    var icon = "bi-globe";
+                    var name = s.MediaName?.ToLower();
+                    if (name.Contains("github")) { icon = "bi-github"; }
+                    else if (name.Contains("linkedin")) { icon = "bi-linkedin"; }
+                    else if (name.Contains("medium")) { icon = "bi-medium"; }
+                    else if (name.Contains("stack")) { icon = "bi-stack-overflow"; }
+                    else if (name.Contains("twitter")) { icon = "bi-twitter-x"; }
+                    else if (name.Contains("youtube")) { icon = "bi-youtube"; }
+                    else if (name.Contains("instagram")) { icon = "bi-instagram"; }
+                }
+                <i class="bi @icon"></i>
+            </a>
+        }
+    </div>
+</div>
