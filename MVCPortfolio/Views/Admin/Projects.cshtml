@@ -97,7 +97,13 @@
                                             <i class="bi bi-images"></i>
                                         </a>
                                         <button class="btn-sm-action" title="edit"
-                                                onclick="fillEditForm(@p.ID, '@Html.Raw(p.ProjectTitle)', '@Html.Raw(p.ProjectCategory)', '@Html.Raw(p.ProjectDate)', '@Html.Raw(p.ProjectURL)', '@Html.Raw(p.ProjectDesc)')">
+                                                onclick="fillEditForm(
+            @p.ID,
+            '@Html.Raw(p.ProjectTitle?.Replace("'", "\\'"))',
+            '@Html.Raw(p.ProjectCategory?.Replace("'", "\\'"))',
+            '@Html.Raw(p.ProjectDate?.Replace("'", "\\'"))',
+            '@Html.Raw(p.ProjectURL?.Replace("'", "\\'"))',
+            '@Html.Raw(p.ProjectDesc?.Replace("'", "\\'").Replace("\n", " ").Replace("\r", " ").Replace(",", "&#44;"))')">
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         @using (Html.BeginForm("DeleteProject", "Admin", FormMethod.Post))
@@ -185,13 +191,12 @@
         document.getElementById('edit-category').value = category;
         document.getElementById('edit-date').value = date;
         document.getElementById('edit-url').value = (url === 'null' || url === undefined) ? '' : url;
-        document.getElementById('edit-desc').value = (desc === 'null' || desc === undefined) ? '' : desc;
+        document.getElementById('edit-desc').value = (desc === 'null' || desc === undefined) ? '' : desc.replace(/&#44;/g, ',');
         document.getElementById('form-title').textContent = 'Edit Project';
         document.getElementById('submit-btn').innerHTML = '<i class="bi bi-check-lg"></i> Update';
         document.getElementById('project-form').setAttribute('action', '/Admin/UpdateProject');
         document.getElementById('project-form-card').scrollIntoView({ behavior: 'smooth' });
     }
-
     function resetForm() {
         document.getElementById('edit-id').value = '0';
         document.getElementById('edit-title').value = '';

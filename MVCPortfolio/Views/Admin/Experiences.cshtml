@@ -60,7 +60,14 @@
                                     <div class="d-flex gap-1">
 
                                         <button class="btn-sm-action" title="Edit"
-                                                onclick="fillEditForm(@i.ID, '@Html.Raw(i.Title)', '@Html.Raw(i.Company)', '@Html.Raw(i.Location)', '@Html.Raw(i.Description)', '@(i.StartDate.HasValue ? i.StartDate.Value.ToString("yyyy-MM-dd") : "")', '@(i.EndDate.HasValue ? i.EndDate.Value.ToString("yyyy-MM-dd") : "")')">
+                                                onclick="fillEditForm(
+            @i.ID,
+            '@Html.Raw(i.Title?.Replace("'", "\\'"))',
+            '@Html.Raw(i.Company?.Replace("'", "\\'"))',
+            '@Html.Raw(i.Location?.Replace("'", "\\'"))',
+            '@Html.Raw(i.Description?.Replace("'", "\\'").Replace("\n", " ").Replace("\r", " ").Replace(",", "&#44;"))',
+            '@(i.StartDate.HasValue ? i.StartDate.Value.ToString("yyyy-MM-dd") : "")',
+            '@(i.EndDate.HasValue ? i.EndDate.Value.ToString("yyyy-MM-dd") : "")')">
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         @using (Html.BeginForm("DeleteExperience", "Admin", FormMethod.Post))
@@ -154,7 +161,7 @@
         document.getElementById('edit-title').value = title;
         document.getElementById('edit-company').value = company;
         document.getElementById('edit-location').value = location;
-        document.getElementById('edit-description').value = description;
+        document.getElementById('edit-description').value = description.replace(/&#44;/g, ',');
         document.getElementById('edit-startdate').value = startdate;
 
         var isPresent = enddate === '';

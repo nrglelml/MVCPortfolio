@@ -76,16 +76,16 @@
                                     <div class="d-flex gap-1">
                                         <button class="btn-sm-action" title="Edit"
                                                 onclick="fillEditForm(
-                                                    @i.ID,
-                                                    '@Html.Raw(i.Title)',
-                                                    '@Html.Raw(i.Issuer)',
-                                                    '@Html.Raw(i.Category)',
-                                                    '@Html.Raw(i.IconClass)',
-                                                    '@(i.IssueDate.HasValue ? i.IssueDate.Value.ToString("yyyy-MM-dd") : "")',
-                                                    '@(i.ExpiryDate.HasValue ? i.ExpiryDate.Value.ToString("yyyy-MM-dd") : "")',
-                                                    '@Html.Raw(i.CredentialUrl)',
-                                                    '@Html.Raw(i.CredentialId)',
-                                                    @(i.IsActive == true ? "true" : "false"))">
+            @i.ID,
+            '@Html.Raw(i.Title?.Replace("'", "\\'"))',
+            '@Html.Raw(i.Issuer?.Replace("'", "\\'"))',
+            '@Html.Raw(i.Category?.Replace("'", "\\'"))',
+            '@Html.Raw(i.IconClass?.Replace("'", "\\'"))',
+            '@(i.IssueDate.HasValue ? i.IssueDate.Value.ToString("yyyy-MM-dd") : "")',
+            '@(i.ExpiryDate.HasValue ? i.ExpiryDate.Value.ToString("yyyy-MM-dd") : "")',
+            '@Html.Raw(i.CredentialUrl?.Replace("'", "\\'"))',
+            '@Html.Raw(i.CredentialId?.Replace("'", "\\'"))',
+            @(i.IsActive == true ? "true" : "false"))">
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         @using (Html.BeginForm("DeleteCertificate", "Admin", FormMethod.Post))
